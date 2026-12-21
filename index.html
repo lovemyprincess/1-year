@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С годовщиной, любимая 💕</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fff0f5 0%, #ffe4ec 50%, #ffd6e4 100%);
+      --primary: #e63968;
+      --primary-dark: #c92a54;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #3d2430;
+      --text-muted: #7a5263;
+      --shadow: 0 12px 30px rgba(230, 57, 104, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 20px;
+      opacity: 0.35;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.45; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+    }
+
+    /* Экран 1: Приветствие */
+    .intro-screen {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 40px 24px;
+      max-width: 500px;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .intro-screen.hidden {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .pulse-heart {
+      font-size: 64px;
+      display: inline-block;
+      margin-bottom: 16px;
+      animation: heartbeat 1.4s infinite ease-in-out;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.15); }
+      45% { transform: scale(1.02); }
+      65% { transform: scale(1.12); }
+    }
+
+    .intro-screen h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+      color: var(--primary-dark);
+    }
+
+    .intro-screen p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #ff5e8a, #e63968);
+      color: #fff;
+      border: none;
+      padding: 16px 36px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(230, 57, 104, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 30px rgba(230, 57, 104, 0.45);
+    }
+
+    /* Экран 2: Основная сцена */
+    .main-screen {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1240px;
+      padding: 24px 16px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+
+    .main-screen.visible {
+      display: flex;
+      opacity: 1;
+    }
+
+    .header-title {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .header-title h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.3rem;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .header-title p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .stage-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr 270px;
+      gap: 20px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .cards-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .love-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(22px) scale(0.92);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .love-card.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .love-card .card-badge {
+      display: inline-block;
+      background: #ffe3ec;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .love-card .card-number {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .love-card .card-text {
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: var(--text-main);
+    }
+
+    .scene-box {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scene-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Плавный шаг в такт перемещению (без бега на месте) */
+    @keyframes walkStepLeft {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(14deg); }
+    }
+    @keyframes walkStepRight {
+      0%, 100% { transform: rotate(14deg); }
+      50% { transform: rotate(-14deg); }
+    }
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+
+    .walking .leg-l {
+      transform-origin: 0px 0px;
+      animation: walkStepLeft 0.75s infinite ease-in-out;
+    }
+    .walking .leg-r {
+      transform-origin: 0px 0px;
+      animation: walkStepRight 0.75s infinite ease-in-out;
+    }
+    .walking .body-bob {
+      animation: walkBob 0.375s infinite ease-in-out;
+    }
+
+    /* Объятия */
+    .arm-hug {
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 0px 0px;
+    }
+    .hugging #boy-arm {
+      transform: rotate(-52deg) translate(2px, -2px);
+    }
+    .hugging #girl-arm {
+      transform: rotate(52deg) translate(-2px, -2px);
+    }
+
+    /* Сердечко над парой при объятиях */
+    #hug-heart {
+      opacity: 0;
+      transform: translate(300px, 85px) scale(0.3);
+      transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hugging #hug-heart {
+      opacity: 1;
+      transform: translate(300px, 52px) scale(1);
+    }
+
+    /* Такса: бег и приседание рядом */
+    @keyframes dogTrot {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3.5px) rotate(-1.5deg); }
+    }
+    @keyframes dogLegTrotA {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(18deg); }
+    }
+    @keyframes dogLegTrotB {
+      0%, 100% { transform: rotate(18deg); }
+      50% { transform: rotate(-18deg); }
+    }
+
+    .dog-running #dog-body-wrap {
+      animation: dogTrot 0.32s infinite ease-in-out;
+    }
+    .dog-running .dog-leg-front {
+      transform-origin: 72px 36px;
+      animation: dogLegTrotA 0.32s infinite ease-in-out;
+    }
+    .dog-running .dog-leg-back {
+      transform-origin: 28px 36px;
+      animation: dogLegTrotB 0.32s infinite ease-in-out;
+    }
+
+    /* Плавное приседание таксы */
+    #dog-torso-group {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 72px 42px;
+    }
+    #dog-back-leg {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 28px 38px;
+    }
+    #dog-head-group {
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: 82px 20px;
+    }
+
+    .dog-sitting #dog-torso-group {
+      transform: rotate(-18deg) translate(-2px, 3px);
+    }
+    .dog-sitting #dog-back-leg {
+      transform: rotate(52deg) translate(3px, 5px);
+    }
+    .dog-sitting #dog-head-group {
+      transform: rotate(12deg) translate(1px, -2px);
+    }
+
+    @keyframes wagTail {
+      0%, 100% { transform: rotate(-18deg); }
+      50% { transform: rotate(22deg); }
+    }
+    #dog-tail {
+      transform-origin: 18px 26px;
+      animation: wagTail 0.32s infinite ease-in-out;
+    }
+
+    .replay-wrap {
+      margin-top: 18px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .replay-wrap.show {
+      opacity: 1;
+    }
+    .replay-btn {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .replay-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    @media (max-width: 980px) {
+      .stage-layout {
+        grid-template-columns: 1fr;
+        max-width: 620px;
+      }
+      .cards-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .cards-column {
+        grid-template-columns: 1fr;
+      }
+      .header-title h2 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-hearts" id="bg-hearts"></div>
+
+  <!-- ЭКРАН 1 -->
+  <div class="intro-screen" id="intro-screen">
+    <div class="pulse-heart">💖</div>
+    <h1>У меня есть кое-что для тебя...</h1>
+    <p>Целый год наших моментов!.</p>
+    <button class="start-btn" id="start-btn" type="button">Нажми сюда 💕</button>
+  </div>
+
+  <!-- ЭКРАН 2 -->
+  <div class="main-screen" id="main-screen">
+    <div class="header-title">
+      <h2>С нашей первой годовщиной! ✨</h2>
+      <p>21 декабря 2025 - 21 декабря 2026</p>
+    </div>
+
+    <div class="stage-layout">
+      <!-- Левые окошки -->
+      <div class="cards-column">
+        <div class="love-card" id="card-1">
+          <span class="card-badge">📅 Наш календарь</span>
+          <div class="card-number">365 дней</div>
+          <div class="card-text">ровно столько мы вместе с 21 декабря 2025 года.</div>
+        </div>
+
+        <div class="love-card" id="card-2">
+          <span class="card-badge">💬 На связи 24/7</span>
+          <div class="card-number">127 198 сообщений</div>
+          <div class="card-text">тысячи признаний,сотни звонков, голосовых и кружочков!.</div>
+        </div>
+
+        <div class="love-card" id="card-3">
+          <span class="card-badge">🐾 Счастье рядом</span>
+          <div class="card-number">забота в каждом дне</div>
+          <div class="card-text">рядом с тобой даже ужасный вечер становится самым любимым.</div>
+        </div>
+      </div>
+
+      <!-- Центральная сцена -->
+      <div class="scene-box" id="scene-box">
+        <svg class="scene-svg" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffeef4" />
+              <stop offset="100%" stop-color="#fff8fa" />
+            </linearGradient>
+            <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffd9e6" />
+              <stop offset="100%" stop-color="#ffc2d6" />
+            </linearGradient>
+          </defs>
+
+          <!-- Фон сцены -->
+          <rect x="0" y="0" width="600" height="360" rx="20" fill="url(#skyGrad)" />
+          
+          <!-- Облачка -->
+          <g fill="#ffffff" opacity="0.88">
+            <circle cx="110" cy="65" r="22" />
+            <circle cx="132" cy="60" r="26" />
+            <circle cx="156" cy="66" r="20" />
+            <circle cx="450" cy="55" r="20" />
+            <circle cx="472" cy="50" r="25" />
+            <circle cx="495" cy="56" r="18" />
+          </g>
+
+          <!-- Земля / дорожка -->
+          <ellipse cx="300" cy="332" rx="285" ry="26" fill="url(#groundGrad)" />
+          <ellipse cx="300" cy="328" rx="145" ry="10" fill="#f7a8c4" opacity="0.45" />
+
+          <!-- Сердечко над парой при объятиях -->
+          <g id="hug-heart">
+            <path d="M0 -12 C-12 -28, -34 -14, -34 2 C-34 20, 0 36, 0 36 C0 36, 34 20, 34 2 C34 -14, 12 -28, 0 -12 Z" fill="#ff4d7d" />
+            <path d="M-12 -8 C-18 -12, -24 -6, -22 2" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75" />
+          </g>
+
+          <!-- ПАРЕНЬ -->
+          <g id="boy-group" transform="translate(-55, 0)">
+            <g class="body-bob">
+              <defs>
+                <linearGradient id="skinB" x2="1" y2="1"><stop stop-color="#ffe6ca"/><stop offset="1" stop-color="#e9ae87"/></linearGradient>
+                <linearGradient id="shirtB" x2="1" y2="1"><stop stop-color="#91b9ff"/><stop offset=".55" stop-color="#5789e5"/><stop offset="1" stop-color="#355bb4"/></linearGradient>
+                <linearGradient id="hairB" x2=".7" y2="1"><stop stop-color="#705044"/><stop offset="1" stop-color="#30221f"/></linearGradient>
+              </defs>
+              <path d="M-16 169 Q-28 180 -27 211 L-22 231 Q-18 237 -14 230 L-13 205 L-7 177Z" fill="#416bc3"/>
+              <g transform="translate(-7 240)">
+                <g class="leg-l"><path d="M-8 0 L8 0 L6 72 Q1 77 -7 73Z" fill="#293c58"/><path d="M-7 70 Q0 73 7 70 L15 76 Q19 82 12 83 L-8 83Z" fill="#202b3c"/><path d="M-7 81 H13" stroke="#b2bbcc" stroke-width="2"/></g>
+              </g>
+              <g transform="translate(7 240)">
+                <g class="leg-r"><path d="M-8 0 L8 0 L7 73 Q0 77 -7 73Z" fill="#3c506c"/><path d="M-7 70 Q0 73 7 70 L15 76 Q19 82 12 83 L-8 83Z" fill="#273447"/><path d="M-7 81 H13" stroke="#c3c9d4" stroke-width="2"/></g>
+              </g>
+              <path d="M-7 142 H8 L9 162 Q0 170 -9 160Z" fill="url(#skinB)"/>
+              <path d="M-12 155 Q-24 158 -25 173 L-21 235 Q0 244 21 236 L23 174 Q23 159 11 155 Q0 167 -12 155Z" fill="url(#shirtB)"/>
+              <path d="M-20 231 Q0 237 20 232 L21 240 Q0 245 -21 240Z" fill="#3c64bc"/>
+              <path d="M-10 156 Q0 169 11 156" fill="none" stroke="#b6d0ff" stroke-width="3"/>
+              <path d="M-16 174 Q-19 196 -16 217 M12 219 Q16 215 18 208" fill="none" stroke="#416dc8" stroke-width="1.5" opacity=".65"/>
+              <path d="M-19 113 Q-17 98 0 99 Q20 99 21 118 L20 125 L24 130 Q25 133 20 134 Q19 148 7 151 Q-5 153 -15 144 Q-22 137 -19 113Z" fill="url(#skinB)"/>
+              <ellipse cx="-18" cy="130" rx="5" ry="7" fill="#f1bd96"/>
+              <path d="M-21 127 Q-17 125 -16 132" fill="none" stroke="#d79572" stroke-width="1.3"/>
+              <path d="M-21 126 Q-27 110 -18 101 Q-10 92 5 96 Q18 95 24 105 Q17 103 13 108 Q1 112 -10 109 Q-14 117 -16 127Z" fill="url(#hairB)"/>
+              <path d="M-18 106 Q-7 98 8 101 M-12 109 Q0 102 13 103" fill="none" stroke="#97705b" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>
+              <path d="M5 116 Q11 113 17 116" fill="none" stroke="#563b30" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="12" cy="122" rx="3" ry="3.8" fill="#fff8ef"/><ellipse cx="13" cy="122" rx="1.9" ry="3" fill="#4c382d"/><circle cx="13.5" cy="120.8" r=".9" fill="white"/>
+              <ellipse cx="10" cy="132" rx="5" ry="2.6" fill="#ef9b89" opacity=".55"/>
+              <path d="M10 139 Q15 143 19 138" fill="none" stroke="#9c5849" stroke-width="1.8" stroke-linecap="round"/>
+              <g transform="translate(0, 170)">
+                <g id="boy-arm" class="arm-hug"><path d="M-7 4 Q-6 -5 2 -4 Q8 -3 8 5 L7 49 L-6 50Z" fill="url(#shirtB)"/><path d="M-6 48 L7 48 L7 56 Q6 63 1 64 Q-5 63 -6 57Z" fill="url(#skinB)"/></g>
+              </g>
+            </g>
+          </g>
+
+          <!-- ДЕВУШКА -->
+          <g id="girl-group" transform="translate(655, 0)">
+            <g class="body-bob">
+              <defs>
+                <linearGradient id="skinG" x2="1" y2="1"><stop stop-color="#ffe9d1"/><stop offset="1" stop-color="#edb48f"/></linearGradient>
+                <linearGradient id="hairG" x2="1" y2="1"><stop stop-color="#966247"/><stop offset=".55" stop-color="#70442e"/><stop offset="1" stop-color="#492b22"/></linearGradient>
+                <linearGradient id="dressG" x2="1" y2="1"><stop stop-color="#ffa4ba"/><stop offset=".55" stop-color="#f7789b"/><stop offset="1" stop-color="#d84c79"/></linearGradient>
+              </defs>
+              <path d="M-18 131 Q-25 151 -23 183 Q-22 210 -15 229 Q-2 236 19 229 Q28 210 25 177 L20 132Z" fill="url(#hairG)"/>
+              <path d="M-13 146 Q-18 187 -12 215 M17 150 Q23 190 17 218" fill="none" stroke="#aa7654" stroke-width="2" opacity=".55"/>
+              <path d="M-15 171 Q-23 179 -22 204 L-19 228 Q-15 234 -11 228 L-10 201 L-5 175Z" fill="#df5e87"/>
+              <g transform="translate(-6 248)">
+                <g class="leg-l"><path d="M-6 0 H6 L5 67 Q0 71 -6 67Z" fill="url(#skinG)"/><path d="M-6 65 Q-1 68 5 65 L6 73 L-13 75 Q-17 72 -12 69Z" fill="#c93666"/><path d="M-13 74 H5" stroke="#f7aac0" stroke-width="1.5"/></g>
+              </g>
+              <g transform="translate(6 248)">
+                <g class="leg-r"><path d="M-6 0 H6 L5 67 Q0 71 -6 67Z" fill="url(#skinG)"/><path d="M-6 65 Q-1 68 5 65 L6 73 L-13 75 Q-17 72 -12 69Z" fill="#e34c7c"/><path d="M-13 74 H5" stroke="#f7aac0" stroke-width="1.5"/></g>
+              </g>
+              <path d="M-6 151 H7 L8 172 Q0 178 -7 171Z" fill="url(#skinG)"/>
+              <path d="M-10 165 Q-19 166 -19 178 L-15 208 Q-19 226 -27 251 Q-2 259 26 251 Q20 230 15 208 L19 178 Q19 167 9 165 Q0 174 -10 165Z" fill="url(#dressG)"/>
+              <path d="M-15 204 Q0 210 15 204 L16 210 Q0 216 -16 210Z" fill="#d94c78"/>
+              <path d="M-12 217 Q-14 233 -20 247 M11 217 Q15 237 19 247" fill="none" stroke="#ffb3c6" stroke-width="2" opacity=".8"/>
+              <path d="M-18 130 Q-19 116 -6 113 Q10 111 18 125 L17 143 Q15 158 2 162 Q-11 163 -17 150 L-19 145 Q-24 143 -21 139Z" fill="url(#skinG)"/>
+              <path d="M-20 137 Q-25 121 -15 114 Q-5 107 7 111 Q23 115 22 134 Q20 148 15 158 L10 173 Q7 158 12 143 Q16 131 9 123 Q-2 130 -15 129Z" fill="url(#hairG)"/>
+              <path d="M-17 121 Q-6 113 5 116 M13 119 Q22 133 16 149" fill="none" stroke="#b37d59" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M-16 132 Q-10 129 -4 132" fill="none" stroke="#65402f" stroke-width="1.8" stroke-linecap="round"/>
+              <ellipse cx="-10" cy="138" rx="3" ry="3.8" fill="#fff8ef"/><ellipse cx="-11" cy="138" rx="1.9" ry="3" fill="#50382b"/><circle cx="-11.5" cy="136.8" r=".9" fill="white"/>
+              <path d="M-13 136 L-16 134" stroke="#50382b" stroke-width="1.3" stroke-linecap="round"/>
+              <ellipse cx="-10" cy="147" rx="5" ry="2.5" fill="#ef8d91" opacity=".6"/>
+              <path d="M-16 151 Q-11 155 -6 151" fill="none" stroke="#b85c6c" stroke-width="1.8" stroke-linecap="round"/>
+              <g transform="translate(0, 176)">
+                <g id="girl-arm" class="arm-hug"><path d="M-7 4 Q-6 -4 1 -4 Q8 -3 8 5 L6 44 L-6 45Z" fill="url(#dressG)"/><path d="M-6 43 L6 43 L6 51 Q5 58 0 59 Q-6 58 -6 52Z" fill="url(#skinG)"/></g>
+              </g>
+            </g>
+          </g>
+
+          <!-- ТАКСА (выбегает слева и приседает рядом) -->
+          <g id="dachshund-group" transform="translate(-140, 268)">
+            <g id="dog-body-wrap">
+              <!-- Задняя лапка (сгибается при приседании) -->
+              <g id="dog-back-leg">
+                <rect class="dog-leg-back" x="24" y="36" width="8" height="18" rx="4" fill="#4a2c1b" />
+              </g>
+
+              <!-- Туловище и хвост (наклоняются при приседании) -->
+              <g id="dog-torso-group">
+                <!-- Хвостик -->
+                <path id="dog-tail" d="M18 26 Q4 12 8 4" stroke="#5c3824" stroke-width="5" stroke-linecap="round" fill="none" />
+                <!-- Длинное туловище таксы -->
+                <rect x="16" y="20" width="68" height="22" rx="11" fill="#6e432b" />
+                <!-- Светлая грудка -->
+                <path d="M68 24 Q86 26 84 38 L70 40 Z" fill="#c98a5b" />
+                <!-- Ошейник -->
+                <rect x="73" y="24" width="5" height="14" rx="2" transform="rotate(-20 73 24)" fill="#ff4d7d" />
+              </g>
+
+              <!-- Передняя лапка (опорная) -->
+              <rect class="dog-leg-front" x="68" y="36" width="8" height="18" rx="4" fill="#4a2c1b" />
+
+              <!-- Голова таксы -->
+              <g id="dog-head-group">
+                <circle cx="84" cy="18" r="13" fill="#6e432b" />
+                <ellipse cx="97" cy="21" rx="10" ry="6.5" fill="#855236" />
+                <circle cx="106" cy="19" r="3" fill="#1f140e" />
+                <circle cx="88" cy="15" r="2.3" fill="#1f140e" />
+                <circle cx="88.7" cy="14.2" r="0.8" fill="#ffffff" />
+                <ellipse cx="77" cy="23" rx="6" ry="12" transform="rotate(12 77 23)" fill="#4a2c1b" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Правые окошки -->
+      <div class="cards-column">
+        <div class="love-card" id="card-4">
+          <span class="card-badge">⏳ Время любви</span>
+          <div class="card-number">8 760 часов</div>
+          <div class="card-text">счастья, смеха, объятий и бесконечной нежности друг к другу</div>
+        </div>
+
+        <div class="love-card" id="card-5">
+          <span class="card-badge">💞 Моя главная опора</span>
+          <div class="card-number">Ты моё всё</div>
+          <div class="card-text">спасибо за твою заботу, терпение, тепло и за то, что ты есть</div>
+        </div>
+
+        <div class="love-card" id="card-6">
+          <span class="card-badge">🚀 Дальше - больше</span>
+          <div class="card-number">Только начало</div>
+          <div class="card-text">впереди нас ждут сотни новых счастливых моментов!</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="replay-wrap" id="replay-wrap">
+      <button class="replay-btn" id="replay-btn" type="button">Посмотреть сценку ещё раз ↺</button>
+    </div>
+  </div>
+
+  <script>
+    const bgHearts = document.getElementById('bg-hearts');
+    const heartSymbols = ['💕', '💖', '💗', '💓', '🌸'];
+    for (let i = 0; i < 18; i++) {
+      const span = document.createElement('span');
+      span.className = 'bg-heart';
+      span.textContent = heartSymbols[i % heartSymbols.length];
+      span.style.left = (Math.random() * 100) + 'vw';
+      span.style.animationDuration = (7 + Math.random() * 7) + 's';
+      span.style.animationDelay = (Math.random() * 6) + 's';
+      span.style.fontSize = (14 + Math.random() * 14) + 'px';
+      bgHearts.appendChild(span);
+    }
+
+    const introScreen = document.getElementById('intro-screen');
+    const mainScreen = document.getElementById('main-screen');
+    const startBtn = document.getElementById('start-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const replayWrap = document.getElementById('replay-wrap');
+
+    const sceneBox = document.getElementById('scene-box');
+    const boyGroup = document.getElementById('boy-group');
+    const girlGroup = document.getElementById('girl-group');
+    const dogGroup = document.getElementById('dachshund-group');
+
+    const cardIds = ['card-1', 'card-4', 'card-2', 'card-5', 'card-3', 'card-6'];
+    let timers = [];
+
+    function clearTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+    }
+
+    function runAnimation() {
+      clearTimers();
+
+      // Мгновенный сброс на исходные позиции за краем экрана
+      boyGroup.style.transition = 'none';
+      girlGroup.style.transition = 'none';
+      dogGroup.style.transition = 'none';
+
+      boyGroup.setAttribute('transform', 'translate(-55, 0)');
+      girlGroup.setAttribute('transform', 'translate(655, 0)');
+      dogGroup.setAttribute('transform', 'translate(-140, 268)');
+
+      sceneBox.classList.remove('hugging', 'dog-sitting');
+      boyGroup.classList.remove('walking');
+      girlGroup.classList.remove('walking');
+      dogGroup.classList.remove('dog-running');
+      replayWrap.classList.remove('show');
+      cardIds.forEach(id => document.getElementById(id).classList.remove('show'));
+
+      // Форсируем перерисовку DOM
+      void sceneBox.offsetWidth;
+
+      // 1. Включаем плавное движение сбоку навстречу друг другу (равномерная скорость linear)
+      timers.push(setTimeout(() => {
+        boyGroup.style.transition = 'transform 2.6s linear';
+        girlGroup.style.transition = 'transform 2.6s linear';
+
+        boyGroup.setAttribute('transform', 'translate(274, 0)');
+        girlGroup.setAttribute('transform', 'translate(326, 0)');
+
+        boyGroup.classList.add('walking');
+        girlGroup.classList.add('walking');
+      }, 150));
+
+      // 2. Останавливаются друг перед другом -> объятия
+      timers.push(setTimeout(() => {
+        boyGroup.classList.remove('walking');
+        girlGroup.classList.remove('walking');
+        sceneBox.classList.add('hugging');
+      }, 2750));
+
+      // 3. Выбегает такса слева
+      timers.push(setTimeout(() => {
+        dogGroup.style.transition = 'transform 1.7s linear';
+        dogGroup.setAttribute('transform', 'translate(135, 268)');
+        dogGroup.classList.add('dog-running');
+      }, 3300));
+
+      // 4. Такса добежала -> останавливается и приседает рядом с парой
+      timers.push(setTimeout(() => {
+        dogGroup.classList.remove('dog-running');
+        sceneBox.classList.add('dog-sitting');
+      }, 5000));
+
+      // 5. Вылетают любовные окошки с итогами года
+      cardIds.forEach((id, index) => {
+        timers.push(setTimeout(() => {
+          document.getElementById(id).classList.add('show');
+        }, 5350 + index * 380));
+      });
+
+      // 6. Появляется кнопка повтора
+      timers.push(setTimeout(() => {
+        replayWrap.classList.add('show');
+      }, 7700));
+    }
+
+    startBtn.addEventListener('click', () => {
+      introScreen.classList.add('hidden');
+      setTimeout(() => {
+        introScreen.style.display = 'none';
+        mainScreen.classList.add('visible');
+        runAnimation();
+      }, 450);
+    });
+
+    replayBtn.addEventListener('click', runAnimation);
+  </script>
+</body>
+</html>
